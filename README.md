@@ -13,4 +13,4 @@ Send files between your PC and phone with a QR code. By NODE Development.
 
 ## Building
 GitHub Actions builds the APK on every push. Pushing a tag like `v1.0.1` publishes a Release.
-Signing uses the `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` repository secrets.
+Signing: the first build creates `signing/transferee.p12`, locked with the owner's `KEYSTORE_PASSWORD` repository secret. Keep that password safe; every update must be signed with it.
