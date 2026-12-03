@@ -12,5 +12,5 @@ Send files between your PC and phone with a QR code. By NODE Development.
 - Share / copy link, keeps the screen on during transfers
 
 ## Building
-GitHub Actions builds the APK on every push. Pushing a tag like `v1.0.1` publishes a Release.
+GitHub Actions builds the APK on every push. Every push to main publishes (or refreshes) the Release named after `version.txt`. Bump it, e.g. to 1.0.1, to ship an update.
 Signing: the first build creates `signing/transferee.p12`, locked with the owner's `KEYSTORE_PASSWORD` repository secret. Keep that password safe; every update must be signed with it.
