@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ system splash: black background with the arrows icon, then our animated intro -->
+    <style name="Theme.Transferee.Splash" parent="Theme.Transferee">
+        <item name="android:windowSplashScreenBackground">@color/tf_black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_inset</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+</resources>

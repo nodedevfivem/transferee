@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tf_black">#0D0E10</color>
+    <color name="tf_red">#E50914</color>
+
+    <style name="Theme.Transferee" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/tf_black</item>
+        <item name="android:statusBarColor">@color/tf_black</item>
+        <item name="android:navigationBarColor">@color/tf_black</item>
+        <item name="android:colorAccent">@color/tf_red</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.Transferee.Splash" parent="Theme.Transferee" />
+</resources>
