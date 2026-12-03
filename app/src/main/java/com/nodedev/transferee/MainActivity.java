@@ -8,6 +8,8 @@ import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.Manifest;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -47,6 +49,7 @@ public class MainActivity extends Activity {
     static final String HOST = "nodedevfivem.github.io";
     static final String HOME = "https://" + HOST + "/qrdrop/";
     private static final int REQ_FILES = 4101;
+    private static final int REQ_CAMERA = 4102;
     private static final Pattern CODE_IN_URL = Pattern.compile("#c=(\\d{6})");
     private static final Pattern CODE_ONLY = Pattern.compile("^\\s*(\\d{6})\\s*$");
 
@@ -189,13 +192,32 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Ask for the camera first, then open the scanner. */
+    private void requestScan() {
+        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startScanner();
+        else requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_CAMERA) return;
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startScanner();
+        else Toast.makeText(this, "Transferee needs the camera to scan QR codes. You can allow it in Settings.", Toast.LENGTH_LONG).show();
+    }
+
     private void startScanner() {
-        IntentIntegrator ii = new IntentIntegrator(this);
-        ii.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
-        ii.setPrompt("Point at a Transferee QR code");
-        ii.setBeepEnabled(false);
-        ii.setOrientationLocked(false);
-        ii.initiateScan();
+        try {
+            IntentIntegrator ii = new IntentIntegrator(this);
+            ii.setCaptureActivity(ScanActivity.class);
+            ii.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
+            ii.setPrompt("Point at a Transferee QR code");
+            ii.setBeepEnabled(false);
+            ii.setOrientationLocked(true);
+            ii.initiateScan();
+        } catch (Exception e) {
+            Toast.makeText(this, "Couldn't open the scanner: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -216,13 +238,13 @@ public class MainActivity extends Activity {
     }
 
     /** Methods callable from the web app as window.TransfereeAndroid.* (run on a background thread). */
-    private class Bridge {
+    public class Bridge {
 
         @JavascriptInterface
         public String version() { return BuildConfigVersion.name(MainActivity.this); }
 
         @JavascriptInterface
-        public void scanQr() { runOnUiThread(MainActivity.this::startScanner); }
+        public void scanQr() { runOnUiThread(MainActivity.this::requestScan); }
 
         @JavascriptInterface
         public int openFile(String name, String mime) {
